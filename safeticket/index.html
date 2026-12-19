@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeTicket — Secure Ticket Resale Platform</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --primary-soft: #eef2ff;
+      --accent: #059669;
+      --accent-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --info: #0284c7;
+      --info-soft: #f0f9ff;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 10px 26px rgba(15, 23, 42, 0.09);
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    button { font-family: inherit; cursor: pointer; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 18px; width: 100%; }
+    main { flex: 1; }
+
+    /* Navbar */
+    .navbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      min-height: 66px; gap: 12px; flex-wrap: wrap; padding: 8px 0;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 800; font-size: 1.22rem; color: var(--primary-dark);
+      background: none; border: none;
+    }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), #7c3aed);
+      color: #fff; display: grid; place-items: center; font-size: 1.1rem;
+    }
+    .nav-links { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .nav-btn {
+      background: none; border: none; font-size: 0.92rem; font-weight: 600;
+      color: var(--muted); padding: 6px 10px; border-radius: 8px;
+    }
+    .nav-btn:hover, .nav-btn.active { color: var(--primary); background: var(--primary-soft); }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 16px; border-radius: 9px; font-size: 0.88rem; font-weight: 600;
+      border: 1px solid transparent; transition: 0.15s ease;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-success { background: var(--accent); color: #fff; }
+    .btn-success:hover:not(:disabled) { background: #047857; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover:not(:disabled) { background: #b91c1c; }
+    .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%);
+      color: #fff; padding: 60px 0 56px;
+    }
+    .hero-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 36px; align-items: center; }
+    .hero-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);
+      padding: 5px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+      color: #c7d2fe; margin-bottom: 16px;
+    }
+    .hero h1 { font-size: clamp(1.9rem, 4vw, 2.9rem); line-height: 1.15; font-weight: 800; margin-bottom: 16px; }
+    .hero p { color: #cbd5e1; font-size: 1.02rem; margin-bottom: 24px; max-width: 560px; }
+    .hero-card {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 16px; padding: 22px; backdrop-filter: blur(8px);
+    }
+    .hero-feature { display: flex; gap: 12px; margin-bottom: 14px; font-size: 0.9rem; }
+    .hero-feature:last-child { margin-bottom: 0; }
+
+    /* Layout & Cards */
+    .section { padding: 40px 0; }
+    .section-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      gap: 14px; flex-wrap: wrap; margin-bottom: 22px;
+    }
+    .section-title { font-size: 1.55rem; font-weight: 800; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow-sm);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+
+    /* Ticket Card */
+    .ticket-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: var(--shadow-sm); transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .ticket-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+    .ticket-top {
+      padding: 16px 18px 14px;
+      background: linear-gradient(135deg, #f8fafc, #eef2ff);
+      border-bottom: 1px dashed var(--border);
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    .ticket-body { padding: 16px 18px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .meta-line { font-size: 0.85rem; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+    .price-row {
+      margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .price-orig { font-size: 0.84rem; color: #94a3b8; text-decoration: line-through; }
+    .price-resale { font-size: 1.32rem; font-weight: 800; color: var(--accent); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; white-space: nowrap;
+    }
+    .b-success { background: var(--accent-soft); color: var(--accent); }
+    .b-primary { background: var(--primary-soft); color: var(--primary); }
+    .b-warning { background: var(--warning-soft); color: var(--warning); }
+    .b-danger { background: var(--danger-soft); color: var(--danger); }
+    .b-info { background: var(--info-soft); color: var(--info); }
+    .b-neutral { background: #f1f5f9; color: #475569; }
+
+    /* Forms */
+    .form-group { margin-bottom: 14px; }
+    .form-label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 5px; }
+    .form-control {
+      width: 100%; padding: 9px 12px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 0.9rem; font-family: inherit; background: #fff; color: var(--text);
+    }
+    .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
+    .form-control[readonly] { background: #ecfdf5; color: #047857; font-weight: 700; border-color: #a7f3d0; }
+    .hint { font-size: 0.77rem; color: var(--muted); margin-top: 4px; }
+
+    /* Tables & Tabs */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); background: var(--surface-alt); }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .tab-btn {
+      padding: 8px 14px; border-radius: 8px; border: 1px solid transparent;
+      background: transparent; font-weight: 600; font-size: 0.88rem; color: var(--muted);
+    }
+    .tab-btn.active { background: var(--primary-soft); color: var(--primary); border-color: #c7d2fe; }
+
+    /* Stats & Alerts */
+    .stat-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 16px; box-shadow: var(--shadow-sm); }
+    .stat-label { font-size: 0.76rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .stat-val { font-size: 1.65rem; font-weight: 800; margin-top: 4px; }
+    .alert { padding: 11px 14px; border-radius: 10px; font-size: 0.86rem; margin-bottom: 14px; border: 1px solid transparent; }
+    .a-info { background: var(--info-soft); border-color: #bae6fd; color: #0369a1; }
+    .a-warn { background: var(--warning-soft); border-color: #fde68a; color: #92400e; }
+    .a-ok { background: var(--accent-soft); border-color: #a7f3d0; color: #065f46; }
+    .a-err { background: var(--danger-soft); border-color: #fecaca; color: #991b1b; }
+
+    /* Order Tracker */
+    .tracker { display: flex; gap: 6px; margin: 14px 0; overflow-x: auto; padding-bottom: 4px; }
+    .t-step { flex: 1; min-width: 84px; text-align: center; }
+    .t-dot {
+      width: 24px; height: 24px; border-radius: 50%; margin: 0 auto 5px;
+      display: grid; place-items: center; font-size: 0.72rem; font-weight: 700;
+      background: #e2e8f0; color: #64748b;
+    }
+    .t-step.done .t-dot { background: var(--accent); color: #fff; }
+    .t-step.curr .t-dot { background: var(--primary); color: #fff; box-shadow: 0 0 0 4px rgba(79,70,229,0.2); }
+    .t-lbl { font-size: 0.7rem; font-weight: 600; color: var(--muted); }
+
+    /* Modal & Notifications & Toast */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.58);
+      display: grid; place-items: center; z-index: 300; padding: 16px;
+    }
+    .modal-box {
+      background: #fff; border-radius: 14px; width: 100%; max-width: 660px;
+      max-height: 90vh; overflow-y: auto; padding: 22px; box-shadow: 0 24px 48px rgba(0,0,0,0.22);
+    }
+    .notif-wrap { position: relative; }
+    .notif-drop {
+      position: absolute; right: 0; top: 42px; width: 330px; max-height: 400px;
+      overflow-y: auto; z-index: 250; background: #fff; border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px; box-shadow: var(--shadow-md);
+    }
+    .toast-box {
+      position: fixed; bottom: 20px; right: 20px; z-index: 400;
+      display: flex; flex-direction: column; gap: 8px; max-width: 360px;
+    }
+    .toast {
+      padding: 12px 15px; border-radius: 10px; color: #fff; font-size: 0.86rem; font-weight: 600;
+      box-shadow: var(--shadow-md);
+    }
+    .t-ok { background: #059669; } .t-err { background: #dc2626; } .t-info { background: #4f46e5; }
+
+    /* Footer */
+    footer {
+      background: #0f172a; color: #cbd5e1; padding: 30px 0; margin-top: 48px; font-size: 0.85rem;
+    }
+    .code-pass {
+      margin-top: 12px; padding: 14px; background: #0f172a; color: #34d399;
+      border-radius: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem; word-break: break-all;
+    }
+    .demo-bar {
+      background: #1e1b4b; color: #e0e7ff; padding: 8px 0; font-size: 0.82rem;
+    }
+    @media (max-width: 900px) {
+      .hero-grid, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-bar">
+    <div class="container" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <span><strong>Live Interactive Mode:</strong> Full SafeTicket platform running in-browser (zero backend setup needed). Switch roles anytime via 1-Click Demo Login.</span>
+      <button class="btn btn-outline btn-sm" style="padding:3px 10px;font-size:0.76rem;" onclick="resetDemoData()">Reset Demo Data</button>
+    </div>
+  </div>
+
+  <header class="navbar">
+    <div class="container nav-inner" id="navbar-root"></div>
+  </header>
+
+  <main id="app-root"></main>
+
+  <footer>
+    <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;align-items:center;">
+      <div>
+        <div style="color:#fff;font-weight:800;font-size:1rem;margin-bottom:4px;">🛡️ SafeTicket — Secure Ticket Resale Platform</div>
+        <div style="color:#94a3b8;max-width:520px;">
+          Verified Movies &amp; Concerts ticket resale at an enforced 80% price (20% OFF) with 6-point admin verification, duplicate-hash protection, and simulated escrow tracking.
+        </div>
+      </div>
+      <div style="text-align:right;color:#94a3b8;">
+        <div>CSE Software Engineering &amp; Web Technology Project</div>
+        <div>Simulated Escrow Ledger · Ready for Payment Provider Integration</div>
+      </div>
+    </div>
+  </footer>
+
+  <div id="modal-root"></div>
+  <div class="toast-box" id="toast-root"></div>
+
+<script>
+(function () {
+  const STORAGE_KEY = 'safeticket_gh_pages_v1';
+
+  function futureISO(days) {
+    const d = new Date(Date.now() + days * 86400000);
+    return d.toISOString();
+  }
+
+  function simpleHash(str) {
+    // Deterministic fingerprint for duplicate detection
+    const clean = String(str).trim().toUpperCase();
+    let h1 = 0xdeadbeef ^ clean.length, h2 = 0x41c6ce57 ^ clean.length;
+    for (let i = 0; i < clean.length; i++) {
+      const ch = clean.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return ('00000000' + (h2 >>> 0).toString(16)).slice(-8) + ('00000000' + (h1 >>> 0).toString(16)).slice(-8);
+  }
+
+  function maskCode(code) {
+    const c = String(code || '').trim();
+    if (c.length <= 4) return '****';
+    return c.slice(0, 3) + '-****-' + c.slice(-4);
+  }
+
+  function formatINR(num) {
+    return '₹' + Number(num).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  }
+
+  function formatDate(iso) {
+    try { return new Date(iso).toLocaleString(); } catch { return iso; }
+  }
+
+  function esc(str) {
+    return String(str ?? '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+  }
+
+  function getInitialDB() {
+    return {
+      nextIds: { user: 6, provider: 6, ticket: 7, order: 1, notif: 5, complaint: 2 },
+      users: [
+        { user_id: 1, full_name: 'SafeTicket Admin', email: 'admin@safeticket.in', password: 'Password@123', phone: '9876543210', role: 'admin', is_active: true },
+        { user_id: 2, full_name: 'Aarav Deshmukh', email: 'seller@safeticket.in', password: 'Password@123', phone: '9845011223', role: 'seller', is_active: true },
+        { user_id: 3, full_name: 'Meera Kulkarni', email: 'meera.seller@safeticket.in', password: 'Password@123', phone: '9845099887', role: 'seller', is_active: true },
+        { user_id: 4, full_name: 'Rahul K', email: 'buyer@safeticket.in', password: 'Password@123', phone: '9900112233', role: 'buyer', is_active: true },
+        { user_id: 5, full_name: 'Priya Sharma', email: 'priya.buyer@safeticket.in', password: 'Password@123', phone: '9900445566', role: 'buyer', is_active: true }
+      ],
+      providers: [
+        { provider_id: 1, provider_name: 'BookMyShow Transfer', permits_resale: true, permits_transfer: true, supports_invalidation: true, api_integration_available: true, transfer_mechanism: 'Official BMS Digital Ticket Transfer (Re-issues QR)' },
+        { provider_id: 2, provider_name: 'Paytm Insider Pass', permits_resale: true, permits_transfer: true, supports_invalidation: true, api_integration_available: false, transfer_mechanism: 'Official Insider Ownership Transfer via Registered Email' },
+        { provider_id: 3, provider_name: 'PVR INOX Digital', permits_resale: true, permits_transfer: true, supports_invalidation: false, api_integration_available: false, transfer_mechanism: 'Booking ID & Seat Re-assignment Confirmation' },
+        { provider_id: 4, provider_name: 'District by Zomato Live', permits_resale: true, permits_transfer: true, supports_invalidation: true, api_integration_available: true, transfer_mechanism: 'District Official Pass Transfer & Barcode Rotation' },
+        { provider_id: 5, provider_name: 'NonTransferable LocalPass', permits_resale: false, permits_transfer: false, supports_invalidation: false, api_integration_available: false, transfer_mechanism: 'Non-transferable' }
+      ],
+      tickets: [
+        {
+          ticket_id: 1, ticket_uid: 'ST-TKT-1001', seller_id: 2, provider_id: 1,
+          event_name: 'Arijit Singh Live in Concert - India Tour', event_category: 'Concerts',
+          event_organizer: 'LiveNation India', event_location: 'Bengaluru - NICE Grounds',
+          event_date: futureISO(18), seat_details: 'Gold Zone - Row G, Seat 14',
+          original_price: 5000, resale_price: 4000, discount_percent: 20,
+          proof_name: 'arijit_concert_proof.pdf', proof_data: null,
+          ticket_code_masked: 'BMS-****-9941', ticket_code_raw: 'BMS-ARIJIT-2027-9941',
+          ticket_code_hash: simpleHash('1:BMS-ARIJIT-2027-9941'),
+          ticket_status: 'Listed', verification_status: 'Approved', verification_method: 'provider_api',
+          checks: { auth: true, unused: true, dup: true, info: true, resale: true, transfer: true },
+          rejection_reason: '', admin_notes: 'Verified via BookMyShow API adapter.', created_at: new Date().toISOString()
+        },
+        {
+          ticket_id: 2, ticket_uid: 'ST-TKT-1002', seller_id: 2, provider_id: 3,
+          event_name: 'Interstellar IMAX Re-Release (70mm)', event_category: 'Movies',
+          event_organizer: 'PVR INOX Cinemas', event_location: 'Bengaluru - Orion Mall IMAX',
+          event_date: futureISO(7), seat_details: 'IMAX Recliner - Row J, Seat 08',
+          original_price: 1000, resale_price: 800, discount_percent: 20,
+          proof_name: 'interstellar_imax_proof.pdf', proof_data: null,
+          ticket_code_masked: 'PVR-****-4410', ticket_code_raw: 'PVR-IMAX-2027-4410',
+          ticket_code_hash: simpleHash('3:PVR-IMAX-2027-4410'),
+          ticket_status: 'Listed', verification_status: 'Approved', verification_method: 'manual_admin',
+          checks: { auth: true, unused: true, dup: true, info: true, resale: true, transfer: true },
+          rejection_reason: '', admin_notes: 'Receipt inspected manually (provider API unavailable).', created_at: new Date().toISOString()
+        },
+        {
+          ticket_id: 3, ticket_uid: 'ST-TKT-1003', seller_id: 3, provider_id: 4,
+          event_name: 'Sunburn Arena ft. Alan Walker', event_category: 'Concerts',
+          event_organizer: 'Percept Live', event_location: 'Mumbai - Mahalaxmi Racecourse',
+          event_date: futureISO(25), seat_details: 'VIP Fanpit - Pass #209',
+          original_price: 3500, resale_price: 2800, discount_percent: 20,
+          proof_name: 'sunburn_vip_proof.pdf', proof_data: null,
+          ticket_code_masked: 'DST-****-7732', ticket_code_raw: 'DST-SUNBURN-2027-7732',
+          ticket_code_hash: simpleHash('4:DST-SUNBURN-2027-7732'),
+          ticket_status: 'Listed', verification_status: 'Approved', verification_method: 'provider_api',
+          checks: { auth: true, unused: true, dup: true, info: true, resale: true, transfer: true },
+          rejection_reason: '', admin_notes: 'Verified via District API adapter.', created_at: new Date().toISOString()
+        },
+        {
+          ticket_id: 4, ticket_uid: 'ST-TKT-1004', seller_id: 3, provider_id: 2,
+          event_name: 'Pushpa 3: The Rampage (Dolby Atmos)', event_category: 'Movies',
+          event_organizer: 'Cinepolis India', event_location: 'Hubballi - Urban Oasis Mall',
+          event_date: futureISO(5), seat_details: 'Executive - Row F, Seat 11',
+          original_price: 500, resale_price: 400, discount_percent: 20,
+          proof_name: 'cinepolis_ticket_proof.pdf', proof_data: null,
+          ticket_code_masked: 'INS-****-5520', ticket_code_raw: 'INS-MOVIE-2027-5520',
+          ticket_code_hash: simpleHash('2:INS-MOVIE-2027-5520'),
+          ticket_status: 'Listed', verification_status: 'Approved', verification_method: 'manual_admin',
+          checks: { auth: true, unused: true, dup: true, info: true, resale: true, transfer: true },
+          rejection_reason: '', admin_notes: 'Manual proof verification complete.', created_at: new Date().toISOString()
+        },
+        {
+          ticket_id: 5, ticket_uid: 'ST-TKT-1005', seller_id: 2, provider_id: 2,
+          event_name: 'Coldplay Tribute Symphonic Night', event_category: 'Concerts',
+          event_organizer: 'Insider Live Events', event_location: 'Pune - Yashwantrao Auditorium',
+          event_date: futureISO(14), seat_details: 'Balcony A - Seat 22',
+          original_price: 2000, resale_price: 1600, discount_percent: 20,
+          proof_name: 'symphonic_pending_proof.pdf', proof_data: null,
+          ticket_code_masked: 'INS-****-8821', ticket_code_raw: 'INS-SYMPH-2027-8821',
+          ticket_code_hash: simpleHash('2:INS-SYMPH-2027-8821'),
+          ticket_status: 'Pending Verification', verification_status: 'Pending', verification_method: 'pending',
+          checks: { auth: false, unused: false, dup: true, info: false, resale: true, transfer: true },
+          rejection_reason: '', admin_notes: 'Awaiting admin verification review.', created_at: new Date().toISOString()
+        },
+        {
+          ticket_id: 6, ticket_uid: 'ST-TKT-1006', seller_id: 3, provider_id: 1,
+          event_name: 'Midnight Indie Rock Fest', event_category: 'Concerts',
+          event_organizer: 'SoundWave Productions', event_location: 'Hyderabad - Hitex Exhibition',
+          event_date: futureISO(12), seat_details: 'General Standing - Entry B',
+          original_price: 1500, resale_price: 1200, discount_percent: 20,
+          proof_name: 'blurry_screenshot.png', proof_data: null,
+          ticket_code_masked: 'BMS-****-1102', ticket_code_raw: 'BMS-ROCK-2027-1102',
+          ticket_code_hash: simpleHash('1:BMS-ROCK-2027-1102'),
+          ticket_status: 'Rejected', verification_status: 'Rejected', verification_method: 'manual_admin',
+          checks: { auth: false, unused: false, dup: true, info: true, resale: true, transfer: true },
+          rejection_reason: 'Uploaded ticket proof is cropped and booking reference cannot be confirmed.',
+          admin_notes: 'Asked seller to re-submit official PDF confirmation.', created_at: new Date().toISOString()
+        }
+      ],
+      orders: [],
+      notifications: [
+        { notification_id: 1, user_id: 2, title: 'Ticket Approved & Listed', message: 'Your ticket "Arijit Singh Live in Concert" is live at ₹4,000 (80% of original price).', is_read: false, created_at: new Date().toISOString() },
+        { notification_id: 2, user_id: 2, title: 'Ticket Submitted for Verification', message: 'Your ticket "Coldplay Tribute Symphonic Night" is pending Admin verification.', is_read: false, created_at: new Date().toISOString() },
+        { notification_id: 3, user_id: 3, title: 'Ticket Rejected', message: 'Your listing "Midnight Indie Rock Fest" was rejected: Uploaded ticket proof is cropped.', is_read: false, created_at: new Date().toISOString() },
+        { notification_id: 4, user_id: 4, title: 'Welcome to SafeTicket!', message: 'Browse verified Movie & Concert tickets at a guaranteed 20% discount with escrow protection.', is_read: false, created_at: new Date().toISOString() }
+      ],
+      complaints: [
+        { complaint_id: 1, user_id: 3, order_id: null, subject: 'Clarification on Proof Format for Rejection', description: 'Could you confirm if downloading the official PDF receipt from the app is required?', complaint_status: 'Open', admin_response: '', created_at: new Date().toISOString() }
+      ]
+    };
+  }
+
+  let db = loadDB();
+  let state = {
+    page: 'home',
+    ticketId: null,
+    currentUserId: Number(localStorage.getItem('safeticket_uid') || 0) || null,
+    notifOpen: false,
+    adminTab: 'verification',
+    filters: { search: '', category: '', location: '', date: '', maxPrice: '', sort: 'date_asc' },
+    activeOrderId: null,
+    forgotEmail: '',
+    forgotToken: '',
+    forgotStep: 1
+  };
+
+  function loadDB() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    const fresh = getInitialDB();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+    return fresh;
+  }
+
+  function saveDB() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  }
+
+  function currentUser() {
+    return db.users.find(u => u.user_id === state.currentUserId) || null;
+  }
+
+  function getProvider(id) {
+    return db.providers.find(p => p.provider_id === Number(id));
+  }
+
+  function getUser(id) {
+    return db.users.find(u => u.user_id === Number(id));
+  }
+
+  function notify(userId, title, message) {
+    db.notifications.unshift({
+      notification_id: db.nextIds.notif++,
+      user_id: userId,
+      title,
+      message,
+      is_read: false,
+      created_at: new Date().toISOString()
+    });
+  }
+
+  function toast(msg, type = 'info') {
+    const root = document.getElementById('toast-root');
+    const el = document.createElement('div');
+    el.className = 'toast ' + (type === 'success' ? 't-ok' : type === 'error' ? 't-err' : 't-info');
+    el.textContent = msg;
+    root.appendChild(el);
+    setTimeout(() => el.remove(), 3800);
+  }
+
+  function statusBadge(s) {
+    const map = {
+      Listed: 'b-success', Approved: 'b-success', Completed: 'b-success', Released: 'b-success', Confirmed: 'b-success', Resolved: 'b-success',
+      'Pending Verification': 'b-warning', Pending: 'b-warning', 'Payment Pending': 'b-warning', Open: 'b-warning',
+      Reserved: 'b-info', 'Ticket Reserved': 'b-info', 'Under Review': 'b-info',
+      'Payment Held': 'b-primary', Held: 'b-primary', 'Transfer Pending': 'b-primary', Sold: 'b-primary',
+      Rejected: 'b-danger', Failed: 'b-danger', Refunded: 'b-danger'
+    };
+    return `<span class="badge ${map[s] || 'b-neutral'}">${esc(s)}</span>`;
+  }
+
+  function renderTracker(status) {
+    if (status === 'Refunded') {
+      return `<div class="alert a-err" style="margin-bottom:8px;"><strong>Order Status: Refunded</strong> — Ticket transfer failed. Seller payout was blocked and full refund was recorded for the buyer.</div>`;
+    }
+    const steps = ['Ticket Listed','Ticket Reserved','Payment Pending','Payment Held','Transfer Pending','Transfer Confirmed','Completed'];
+    const idx = steps.indexOf(status);
+    return `<div class="tracker">${steps.map((s, i) => `
+      <div class="t-step ${i < idx ? 'done' : i === idx ? 'curr' : ''}">
+        <div class="t-dot">${i < idx ? '✓' : i + 1}</div>
+        <div class="t-lbl">${s}</div>
+      </div>`).join('')}</div>`;
+  }
+
+  window.resetDemoData = function () {
+    db = getInitialDB();
+    saveDB();
+    state.activeOrderId = null;
+    toast('Demo data restored to original sample state!', 'success');
+    render();
+  };
+
+  window.go = function (page, param = null) {
+    state.page = page;
+    state.notifOpen = false;
+    if (page === 'ticket') {
+      state.ticketId = Number(param);
+      state.activeOrderId = null;
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    render();
+  };
+
+  window.quickLogin = function (email) {
+    const u = db.users.find(x => x.email === email);
+    if (!u) return;
+    if (!u.is_active) return toast('This account is suspended by Admin.', 'error');
+    state.currentUserId = u.user_id;
+    localStorage.setItem('safeticket_uid', String(u.user_id));
+    toast(`Logged in as ${u.full_name} (${u.role.toUpperCase()})`, 'success');
+    go(u.role === 'admin' ? 'admin' : u.role === 'seller' ? 'seller' : 'buyer');
+  };
+
+  window.doLogout = function () {
+    state.currentUserId = null;
+    localStorage.removeItem('safeticket_uid');
+    toast('Logged out securely.', 'info');
+    go('login');
+  };
+
+  window.toggleNotif = function () {
+    state.notifOpen = !state.notifOpen;
+    renderNavbar();
+  };
+
+  window.markAllNotifsRead = function () {
+    const u = currentUser();
+    if (!u) return;
+    db.notifications.forEach(n => { if (n.user_id === u.user_id) n.is_read = true; });
+    saveDB();
+    renderNavbar();
+  };
+
+  function renderNavbar() {
+    const u = currentUser();
+    const dash = !u ? 'login' : u.role === 'admin' ? 'admin' : u.role === 'seller' ? 'seller' : 'buyer';
+    const dashLabel = !u ? '' : u.role === 'admin' ? 'Admin Console' : u.role === 'seller' ? 'Seller Dashboard' : 'Buyer Dashboard';
+    const myNotifs = u ? db.notifications.filter(n => n.user_id === u.user_id) : [];
+    const unread = myNotifs.filter(n => !n.is_read).length;
+
+    document.getElementById('navbar-root').innerHTML = `
+      <button class="brand" onclick="go('home')">
+        <span class="brand-icon">🛡️</span>
+        <span>SafeTicket</span>
+      </button>
+      <div class="nav-links">
+        <button class="nav-btn ${state.page==='home'?'active':''}" onclick="go('home')">Home</button>
+        <button class="nav-btn ${state.page==='marketplace'?'active':''}" onclick="go('marketplace')">Marketplace</button>
+        ${u ? `<button class="nav-btn ${state.page===dash?'active':''}" onclick="go('${dash}')">${dashLabel}</button>` : ''}
+        ${u ? `<button class="nav-btn ${state.page==='profile'?'active':''}" onclick="go('profile')">Profile</button>` : ''}
+      </div>
+      <div class="nav-actions">
+        ${u ? `
+          <div class="notif-wrap">
+            <button class="btn btn-outline btn-sm" onclick="toggleNotif()">🔔 ${unread > 0 ? `<span class="badge b-danger">${unread}</span>` : ''}</button>
+            ${state.notifOpen ? `
+              <div class="notif-drop">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                  <strong>Notifications</strong>
+                  ${unread > 0 ? `<button class="btn btn-outline btn-sm" onclick="markAllNotifsRead()">Mark all read</button>` : ''}
+                </div>
+                ${myNotifs.length === 0 ? '<p class="subtitle">No notifications yet.</p>' : myNotifs.slice(0,12).map(n => `
+                  <div style="padding:9px;border-radius:8px;margin-bottom:8px;background:${n.is_read?'#f8fafc':'#eef2ff'};border:1px solid #e2e8f0;">
+                    <div style="font-weight:700;font-size:0.82rem;">${esc(n.title)}</div>
+                    <div style="font-size:0.78rem;color:#475569;margin-top:2px;">${esc(n.message)}</div>
+                  </div>
+                `).join('')}
+              </div>` : ''}
+          </div>
+          <span class="badge b-primary">👤 ${esc(u.full_name)} (${esc(u.role)})</span>
+          <button class="btn btn-outline btn-sm" onclick="doLogout()">Logout</button>
+        ` : `
+          <button class="btn btn-outline btn-sm" onclick="go('login')">Log In</button>
+          <button class="btn btn-primary btn-sm" onclick="go('register')">Get Started</button>
+        `}
+      </div>
+    `;
+  }
+
+  function ticketCardHTML(t) {
+    const p = getProvider(t.provider_id);
+    const isMovie = t.event_category === 'Movies';
+    return `
+      <article class="ticket-card">
+        <div class="ticket-top">
+          <div>
+            <span class="badge ${isMovie ? 'b-info' : 'b-primary'}" style="margin-bottom:7px;">${isMovie ? '🎬 Movies' : '🎵 Concerts'}</span>
+            <h3 style="font-size:1.05rem;font-weight:800;line-height:1.3;">${esc(t.event_name)}</h3>
+          </div>
+          <span class="badge b-success">20% OFF</span>
+        </div>
+        <div class="ticket-body">
+          <div class="meta-line">📅 ${formatDate(t.event_date)}</div>
+          <div class="meta-line">📍 ${esc(t.event_location)}</div>
+          <div class="meta-line">🏢 ${esc(t.event_organizer)} · ${esc(p ? p.provider_name : '')}</div>
+          <div class="meta-line" style="color:#059669;font-weight:600;">✅ ${t.verification_method === 'provider_api' ? 'Provider API Verified' : 'Manually Verified by Admin'}</div>
+          <div class="price-row">
+            <div>
+              <div class="price-orig">${formatINR(t.original_price)}</div>
+              <div class="price-resale">${formatINR(t.resale_price)}</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="go('ticket', ${t.ticket_id})">View &amp; Buy</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderHome() {
+    const listed = db.tickets.filter(t => t.ticket_status === 'Listed').slice(0, 3);
+    return `
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <div class="hero-pill">🛡️ Verified Movies &amp; Concerts · Strict 20% Off</div>
+            <h1>Buy &amp; Sell Unused Tickets Without Fear of Fraud.</h1>
+            <p>SafeTicket verifies every ticket before listing, automatically locks resale prices at 80% of face value, keeps original QR codes hidden until official transfer, and protects every order in escrow.</p>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="go('marketplace')">Explore Marketplace →</button>
+              <button class="btn btn-outline" onclick="go('login')">1-Click Demo Login</button>
+            </div>
+          </div>
+          <div class="hero-card">
+            <h3 style="margin-bottom:14px;font-size:1.08rem;">Core Platform Safeguards</h3>
+            <div class="hero-feature">
+              <span style="font-size:1.3rem;">💸</span>
+              <div><strong>Mandatory 80% Resale Pricing</strong><div style="color:#cbd5e1;font-size:0.83rem;">₹1,000 ticket automatically lists at ₹800. Zero scalping or custom price tampering.</div></div>
+            </div>
+            <div class="hero-feature">
+              <span style="font-size:1.3rem;">🔍</span>
+              <div><strong>6-Point Admin Verification</strong><div style="color:#cbd5e1;font-size:0.83rem;">Duplicate hash check, provider eligibility, private proof inspection &amp; honest API vs manual labeling.</div></div>
+            </div>
+            <div class="hero-feature">
+              <span style="font-size:1.3rem;">🔒</span>
+              <div><strong>Escrow Hold &amp; Official Transfer</strong><div style="color:#cbd5e1;font-size:0.83rem;">Buyer funds are held until transfer confirmation — or refunded immediately if transfer fails.</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Latest Verified Tickets</h2>
+              <p class="subtitle">Approved Movies &amp; Concerts tickets available right now at 20% off face value.</p>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="go('marketplace')">View All Listings</button>
+          </div>
+          ${listed.length === 0 ? '<div class="card">No approved tickets currently listed.</div>' : `<div class="grid-3">${listed.map(ticketCardHTML).join('')}</div>`}
+        </div>
+      </section>
+    `;
+  }
+
+  function renderMarketplace() {
+    const f = state.filters;
+    let list = db.tickets.filter(t => t.ticket_status === 'Listed');
+    if (f.search.trim()) {
+      const q = f.search.trim().toLowerCase();
+      list = list.filter(t => (t.event_name + ' ' + t.event_organizer + ' ' + t.event_location).toLowerCase().includes(q));
+    }
+    if (f.category) list = list.filter(t => t.event_category === f.category);
+    if (f.location.trim()) list = list.filter(t => t.event_location.toLowerCase().includes(f.location.trim().toLowerCase()));
+    if (f.date) list = list.filter(t => t.event_date.slice(0, 10) === f.date);
+    if (f.maxPrice) list = list.filter(t => Number(t.resale_price) <= Number(f.maxPrice));
+
+    if (f.sort === 'price_asc') list.sort((a,b) => a.resale_price - b.resale_price);
+    else if (f.sort === 'price_desc') list.sort((a,b) => b.resale_price - a.resale_price);
+    else if (f.sort === 'newest') list.sort((a,b) => b.ticket_id - a.ticket_id);
+    else list.sort((a,b) => new Date(a.event_date) - new Date(b.event_date));
+
+    return `
+      <div class="container section">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Verified Ticket Marketplace</h1>
+            <p class="subtitle">Only approved Movies &amp; Concerts tickets. Original QR/barcodes are never displayed publicly.</p>
+          </div>
+          <span class="badge b-success">${list.length} Approved Tickets</span>
+        </div>
+
+        <form class="card" style="margin-bottom:24px;" onsubmit="applyMarketFilters(event)">
+          <div class="grid-3" style="gap:12px;">
+            <div><label class="form-label">Search Event / Organizer</label><input id="f-search" class="form-control" value="${esc(f.search)}" placeholder="e.g. Arijit Singh, Interstellar"></div>
+            <div><label class="form-label">Category</label>
+              <select id="f-cat" class="form-control">
+                <option value="">All (Movies &amp; Concerts)</option>
+                <option value="Movies" ${f.category==='Movies'?'selected':''}>Movies</option>
+                <option value="Concerts" ${f.category==='Concerts'?'selected':''}>Concerts</option>
+              </select>
+            </div>
+            <div><label class="form-label">Location</label><input id="f-loc" class="form-control" value="${esc(f.location)}" placeholder="Bengaluru, Mumbai, Hubballi"></div>
+            <div><label class="form-label">Event Date</label><input id="f-date" type="date" class="form-control" value="${esc(f.date)}"></div>
+            <div><label class="form-label">Max Resale Price (₹)</label><input id="f-max" type="number" class="form-control" value="${esc(f.maxPrice)}" placeholder="e.g. 3000"></div>
+            <div><label class="form-label">Sort By</label>
+              <select id="f-sort" class="form-control">
+                <option value="date_asc" ${f.sort==='date_asc'?'selected':''}>Upcoming Event Date</option>
+                <option value="price_asc" ${f.sort==='price_asc'?'selected':''}>Price: Low to High</option>
+                <option value="price_desc" ${f.sort==='price_desc'?'selected':''}>Price: High to Low</option>
+                <option value="newest" ${f.sort==='newest'?'selected':''}>Recently Listed</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:14px;">
+            <button type="submit" class="btn btn-primary btn-sm">🔍 Apply Filters</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="resetMarketFilters()">Reset</button>
+          </div>
+        </form>
+
+        ${list.length === 0 ? `<div class="card" style="text-align:center;padding:36px;"><h3>No matching approved tickets</h3><p class="subtitle">Try resetting filters or approving pending tickets in the Admin Console.</p></div>` : `<div class="grid-3">${list.map(ticketCardHTML).join('')}</div>`}
+      </div>
+    `;
+  }
+
+  window.applyMarketFilters = function (e) {
+    e.preventDefault();
+    state.filters = {
+      search: document.getElementById('f-search').value,
+      category: document.getElementById('f-cat').value,
+      location: document.getElementById('f-loc').value,
+      date: document.getElementById('f-date').value,
+      maxPrice: document.getElementById('f-max').value,
+      sort: document.getElementById('f-sort').value
+    };
+    render();
+  };
+
+  window.resetMarketFilters = function () {
+    state.filters = { search: '', category: '', location: '', date: '', maxPrice: '', sort: 'date_asc' };
+    render();
+  };
+
+  function renderTicketDetail() {
+    const t = db.tickets.find(x => x.ticket_id === state.ticketId);
+    if (!t) return `<div class="container section"><div class="card"><h2>Ticket not found</h2><button class="btn btn-primary" style="margin-top:12px;" onclick="go('marketplace')">Back to Marketplace</button></div></div>`;
+    const p = getProvider(t.provider_id);
+    const activeOrd = state.activeOrderId ? db.orders.find(o => o.order_id === state.activeOrderId) : null;
+
+    return `
+      <div class="container section">
+        <button class="btn btn-outline btn-sm" style="margin-bottom:16px;" onclick="go('marketplace')">← Back to Marketplace</button>
+        <div class="grid-2" style="align-items:start;">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <span class="badge b-primary">${esc(t.event_category)}</span>
+              ${statusBadge(t.ticket_status)}
+            </div>
+            <h1 style="font-size:1.6rem;margin-bottom:14px;">${esc(t.event_name)}</h1>
+            <div class="meta-line" style="margin-bottom:8px;">📅 ${formatDate(t.event_date)}</div>
+            <div class="meta-line" style="margin-bottom:8px;">📍 ${esc(t.event_location)}</div>
+            <div class="meta-line" style="margin-bottom:8px;">🏢 Organizer: ${esc(t.event_organizer)}</div>
+            ${t.seat_details ? `<div class="meta-line" style="margin-bottom:8px;">💺 Seat / Zone: <strong>${esc(t.seat_details)}</strong></div>` : ''}
+            <div class="meta-line" style="margin-bottom:8px;">🎫 Provider: <strong>${esc(p.provider_name)}</strong></div>
+            <div class="meta-line" style="margin-bottom:16px;">🔄 Transfer: ${esc(p.transfer_mechanism)}</div>
+
+            <div class="alert a-ok">
+              <strong>✅ ${t.verification_method === 'provider_api' ? 'Verified via Authorized Provider API' : 'Manually Verified by SafeTicket Admin'}</strong>
+              <div style="margin-top:5px;font-size:0.83rem;">
+                ${p.supports_invalidation
+                  ? 'This provider supports seller copy invalidation upon official ownership transfer.'
+                  : 'Ownership transfer is logged via this provider. Note: Provider does not confirm automatic invalidation of prior copies.'}
+              </div>
+            </div>
+            <div class="alert a-info" style="margin-bottom:0;">
+              <strong>🔒 Original QR Protected:</strong> Original barcodes/QR codes are never publicly exposed. Your verified pass unlocks strictly after transfer confirmation.
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 style="font-size:1.22rem;margin-bottom:14px;">Automatic 80% Fair-Price Checkout</h2>
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span class="subtitle">Original Ticket Price</span><span class="price-orig">${formatINR(t.original_price)}</span></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span class="subtitle">Mandatory Discount</span><span class="badge b-success">-20% OFF</span></div>
+            <div style="display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;margin-bottom:16px;">
+              <strong>Total Escrow Amount (80%)</strong>
+              <strong class="price-resale">${formatINR(t.resale_price)}</strong>
+            </div>
+
+            ${!activeOrd ? `
+              <button class="btn btn-primary" style="width:100%;" ${t.ticket_status !== 'Listed' ? 'disabled' : ''} onclick="reserveTicket(${t.ticket_id})">
+                ${t.ticket_status === 'Listed' ? 'Buy Now — Reserve Ticket (10 min Lock)' : 'Unavailable (' + esc(t.ticket_status) + ')'}
+              </button>
+              <p class="hint" style="margin-top:8px;">Atomic reservation locking prevents two buyers from purchasing the same ticket simultaneously.</p>
+            ` : `
+              <div class="alert a-warn">
+                <strong>Ticket Reserved!</strong> Order <code>${esc(activeOrd.order_number)}</code> is locked exclusively for you.
+              </div>
+              <div class="form-group">
+                <label class="form-label">Simulated Escrow Payment Method</label>
+                <select id="pay-method" class="form-control">
+                  <option>Simulated UPI (Demo Escrow)</option>
+                  <option>Simulated Debit/Credit Card</option>
+                  <option>Simulated NetBanking</option>
+                </select>
+                <div class="hint">College Demo Notice: Records simulated escrow hold (not live funds). Ready for Razorpay/Stripe integration.</div>
+              </div>
+              <button class="btn btn-success" style="width:100%;" onclick="payEscrowOrder(${activeOrd.order_id})">
+                💳 Confirm Simulated Escrow Payment (${formatINR(activeOrd.resale_price)})
+              </button>
+            `}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  window.reserveTicket = function (ticketId) {
+    const u = currentUser();
+    if (!u) { toast('Please log in as a Buyer to reserve tickets.', 'info'); return go('login'); }
+    if (u.role !== 'buyer') return toast('Only Buyer accounts can purchase tickets.', 'error');
+
+    const t = db.tickets.find(x => x.ticket_id === ticketId);
+    if (!t || t.ticket_status !== 'Listed') return toast('Ticket is already reserved or sold (double-purchase blocked).', 'error');
+    if (t.seller_id === u.user_id) return toast('Sellers cannot buy their own ticket.', 'error');
+
+    t.ticket_status = 'Reserved';
+    const orderId = db.nextIds.order++;
+    const orderNum = 'ST-ORD-' + String(1000 + orderId);
+    const txnRef = 'SIM-ESC-' + simpleHash(orderNum + Date.now()).slice(0, 8).toUpperCase();
+    const p = getProvider(t.provider_id);
+
+    db.orders.unshift({
+      order_id: orderId,
+      order_number: orderNum,
+      ticket_id: t.ticket_id,
+      buyer_id: u.user_id,
+      seller_id: t.seller_id,
+      original_price: t.original_price,
+      resale_price: t.resale_price,
+      order_status: 'Payment Pending',
+      payment_status: 'Pending',
+      payment_method: '',
+      transaction_reference: txnRef,
+      transfer_status: null,
+      provider_transfer_reference: null,
+      seller_copy_invalidated: false,
+      invalidation_note: 'Awaiting escrow payment to initiate ' + p.transfer_mechanism,
+      transferred_payload: '',
+      refund_reason: '',
+      created_at: new Date().toISOString()
+    });
+    saveDB();
+    state.activeOrderId = orderId;
+    toast('Ticket reserved for 10 minutes! Complete simulated escrow checkout.', 'success');
+    render();
+  };
+
+  window.payEscrowOrder = function (orderId) {
+    const ord = db.orders.find(o => o.order_id === orderId);
+    if (!ord) return;
+    const t = db.tickets.find(x => x.ticket_id === ord.ticket_id);
+    const p = getProvider(t.provider_id);
+    const methodEl = document.getElementById('pay-method');
+
+    ord.payment_method = methodEl ? methodEl.value : 'Simulated UPI';
+    ord.payment_status = 'Held';
+    ord.order_status = 'Transfer Pending';
+    ord.transfer_status = 'Pending';
+    ord.invalidation_note = `Transfer initiated via ${p.provider_name}; awaiting Admin/provider confirmation.`;
+    t.ticket_status = 'Sold';
+
+    notify(ord.buyer_id, 'Payment Held in Escrow & Transfer Initiated', `Simulated payment of ${formatINR(ord.resale_price)} for "${t.event_name}" (${ord.order_number}) is HELD in escrow.`);
+    notify(ord.seller_id, 'Ticket Purchased! Transfer Pending', `Buyer paid ${formatINR(ord.resale_price)} (Escrow Held) for "${t.event_name}". Payout releases on transfer confirmation.`);
+
+    saveDB();
+    state.activeOrderId = null;
+    toast('Simulated Escrow Payment HELD! Switch to Admin to confirm transfer & release payout.', 'success');
+    go('buyer');
+  };
+
+  function renderLogin() {
+    return `
+      <div class="container section" style="max-width:480px;">
+        <div class="card">
+          <h1 style="font-size:1.5rem;margin-bottom:6px;">Sign In to SafeTicket</h1>
+          <p class="subtitle" style="margin-bottom:16px;">Use 1-Click Demo Login below or enter credentials manually.</p>
+
+          <div class="alert a-info">
+            <div style="font-weight:700;margin-bottom:8px;">⚡ 1-Click Demo Login (Instant Role Switch):</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button class="btn btn-primary btn-sm" onclick="quickLogin('admin@safeticket.in')">🛡️ Admin</button>
+              <button class="btn btn-success btn-sm" onclick="quickLogin('seller@safeticket.in')">🎫 Seller (Aarav)</button>
+              <button class="btn btn-outline btn-sm" onclick="quickLogin('buyer@safeticket.in')">🛒 Buyer 1 (Rahul)</button>
+              <button class="btn btn-outline btn-sm" onclick="quickLogin('priya.buyer@safeticket.in')">🛒 Buyer 2 (Priya)</button>
+            </div>
+          </div>
+
+          <form onsubmit="handleLogin(event)">
+            <div class="form-group">
+              <label class="form-label">Email Address</label>
+              <input id="l-email" type="email" class="form-control" required placeholder="buyer@safeticket.in">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password (Demo: Password@123)</label>
+              <input id="l-pass" type="password" class="form-control" required placeholder="Password@123">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Log In</button>
+          </form>
+
+          <div style="display:flex;justify-content:space-between;margin-top:14px;font-size:0.86rem;">
+            <button class="nav-btn" onclick="go('forgot')">Forgot password?</button>
+            <button class="nav-btn" onclick="go('register')">Create new account</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  window.handleLogin = function (e) {
+    e.preventDefault();
+    const email = document.getElementById('l-email').value.trim().toLowerCase();
+    const pass = document.getElementById('l-pass').value;
+    const u = db.users.find(x => x.email.toLowerCase() === email && x.password === pass);
+    if (!u) return toast('Invalid email or password.', 'error');
+    if (!u.is_active) return toast('Account is suspended by SafeTicket Admin.', 'error');
+    state.currentUserId = u.user_id;
+    localStorage.setItem('safeticket_uid', String(u.user_id));
+    toast(`Welcome back, ${u.full_name}!`, 'success');
+    go(u.role === 'admin' ? 'admin' : u.role === 'seller' ? 'seller' : 'buyer');
+  };
+
+  function renderRegister() {
+    return `
+      <div class="container section" style="max-width:500px;">
+        <div class="card">
+          <h1 style="font-size:1.5rem;margin-bottom:6px;">Create SafeTicket Account</h1>
+          <p class="subtitle" style="margin-bottom:18px;">Register as a Buyer or Seller (password length: 8–20 chars).</p>
+          <form onsubmit="handleRegister(event)">
+            <div class="form-group"><label class="form-label">Full Name *</label><input id="r-name" class="form-control" required></div>
+            <div class="form-group"><label class="form-label">Email Address *</label><input id="r-email" type="email" class="form-control" required></div>
+            <div class="grid-2" style="gap:12px;">
+              <div class="form-group"><label class="form-label">Phone</label><input id="r-phone" class="form-control"></div>
+              <div class="form-group"><label class="form-label">Role *</label>
+                <select id="r-role" class="form-control">
+                  <option value="buyer">Buyer</option>
+                  <option value="seller">Seller</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group"><label class="form-label">Password (8–20 characters) *</label><input id="r-pass" type="password" class="form-control" required></div>
+            <div class="form-group"><label class="form-label">Confirm Password *</label><input id="r-pass2" type="password" class="form-control" required></div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Register</button>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+  window.handleRegister = function (e) {
+    e.preventDefault();
+    const full_name = document.getElementById('r-name').value.trim();
+    const email = document.getElementById('r-email').value.trim().toLowerCase();
+    const phone = document.getElementById('r-phone').value.trim();
+    const role = document.getElementById('r-role').value === 'seller' ? 'seller' : 'buyer';
+    const pass = document.getElementById('r-pass').value;
+    const pass2 = document.getElementById('r-pass2').value;
+
+    if (pass.length < 8 || pass.length > 20) return toast('Password must be between 8 and 20 characters (EP/BVA rule).', 'error');
+    if (pass !== pass2) return toast('Passwords do not match.', 'error');
+    if (db.users.some(u => u.email.toLowerCase() === email)) return toast('An account with this email already exists.', 'error');
+
+    const newUser = { user_id: db.nextIds.user++, full_name, email, phone, role, password: pass, is_active: true };
+    db.users.push(newUser);
+    notify(newUser.user_id, 'Welcome to SafeTicket!', `Your ${role} account has been registered successfully.`);
+    saveDB();
+    state.currentUserId = newUser.user_id;
+    localStorage.setItem('safeticket_uid', String(newUser.user_id));
+    toast('Registration successful!', 'success');
+    go(role);
+  };
+
+  function renderForgot() {
+    return `
+      <div class="container section" style="max-width:460px;">
+        <div class="card">
+          <h1 style="font-size:1.45rem;margin-bottom:10px;">Reset Password</h1>
+          ${state.forgotStep === 1 ? `
+            <form onsubmit="requestForgot(event)">
+              <div class="form-group"><label class="form-label">Registered Email</label><input id="fg-email" type="email" class="form-control" required></div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Generate Reset Token</button>
+            </form>
+          ` : `
+            <div class="alert a-info"><strong>Demo Reset Token:</strong> <code>${esc(state.forgotToken)}</code></div>
+            <form onsubmit="confirmForgot(event)">
+              <div class="form-group"><label class="form-label">Reset Token</label><input id="fg-tok" class="form-control" value="${esc(state.forgotToken)}" required></div>
+              <div class="form-group"><label class="form-label">New Password (8–20 chars)</label><input id="fg-new" type="password" class="form-control" required></div>
+              <button type="submit" class="btn btn-success" style="width:100%;">Update Password</button>
+            </form>
+          `}
+          <button class="nav-btn" style="margin-top:12px;" onclick="state.forgotStep=1;go('login')">← Back to Login</button>
+        </div>
+      </div>
+    `;
+  }
+
+  window.requestForgot = function (e) {
+    e.preventDefault();
+    const email = document.getElementById('fg-email').value.trim().toLowerCase();
+    const u = db.users.find(x => x.email.toLowerCase() === email);
+    if (!u) return toast('No account found with that email.', 'error');
+    state.forgotEmail = email;
+    state.forgotToken = 'RST-' + simpleHash(email + Date.now()).slice(0, 8).toUpperCase();
+    state.forgotStep = 2;
+    toast('Reset token generated!', 'success');
+    render();
+  };
+
+  window.confirmForgot = function (e) {
+    e.preventDefault();
+    const tok = document.getElementById('fg-tok').value.trim();
+    const np = document.getElementById('fg-new').value;
+    if (tok !== state.forgotToken) return toast('Invalid reset token.', 'error');
+    if (np.length < 8 || np.length > 20) return toast('Password must be 8–20 characters.', 'error');
+    const u = db.users.find(x => x.email.toLowerCase() === state.forgotEmail);
+    if (u) u.password = np;
+    saveDB();
+    state.forgotStep = 1;
+    toast('Password updated! You can now log in.', 'success');
+    go('login');
+  };
+
+  function renderProfile() {
+    const u = currentUser();
+    if (!u) return renderLogin();
+    return `
+      <div class="container section" style="max-width:560px;">
+        <div class="card">
+          <h1 style="font-size:1.5rem;margin-bottom:6px;">Account Profile</h1>
+          <p class="subtitle" style="margin-bottom:18px;">Role: <strong>${esc(u.role.toUpperCase())}</strong> · Email: <strong>${esc(u.email)}</strong></p>
+          <form onsubmit="saveProfile(event)">
+            <div class="form-group"><label class="form-label">Full Name</label><input id="p-name" class="form-control" value="${esc(u.full_name)}" required></div>
+            <div class="form-group"><label class="form-label">Phone</label><input id="p-phone" class="form-control" value="${esc(u.phone || '')}"></div>
+            <div class="form-group"><label class="form-label">New Password (Optional, 8–20 chars)</label><input id="p-pass" type="password" class="form-control" placeholder="Leave blank to keep current password"></div>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+  window.saveProfile = function (e) {
+    e.preventDefault();
+    const u = currentUser();
+    const name = document.getElementById('p-name').value.trim();
+    const phone = document.getElementById('p-phone').value.trim();
+    const np = document.getElementById('p-pass').value;
+    if (np && (np.length < 8 || np.length > 20)) return toast('New password must be 8–20 characters.', 'error');
+    u.full_name = name; u.phone = phone;
+    if (np) u.password = np;
+    saveDB();
+    toast('Profile updated!', 'success');
+    render();
+  };
+
+  function renderBuyer() {
+    const u = currentUser();
+    if (!u || u.role !== 'buyer') return `<div class="container section"><div class="card"><h2>403 — Buyer Access Required</h2><p class="subtitle">Please log in with a Buyer account.</p></div></div>`;
+    const myOrders = db.orders.filter(o => o.buyer_id === u.user_id);
+    const myComplaints = db.complaints.filter(c => c.user_id === u.user_id);
+
+    return `
+      <div class="container section">
+        <div class="section-header">
+          <div><h1 class="section-title">Buyer Dashboard</h1><p class="subtitle">Track simulated escrow orders, access transferred passes, and raise disputes.</p></div>
+          <button class="btn btn-primary" onclick="go('marketplace')">Browse Marketplace</button>
+        </div>
+
+        <h2 style="font-size:1.15rem;margin-bottom:12px;">My Orders &amp; Live Tracking</h2>
+        ${myOrders.length === 0 ? `<div class="card" style="margin-bottom:26px;">No orders yet. Visit the Marketplace to buy verified tickets at 20% off!</div>` :
+          myOrders.map(o => {
+            const t = db.tickets.find(x => x.ticket_id === o.ticket_id);
+            const p = getProvider(t.provider_id);
+            return `
+              <div class="card" style="margin-bottom:16px;">
+                <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+                  <div>
+                    <span class="badge b-neutral">${esc(o.order_number)}</span> ${statusBadge(o.order_status)}
+                    <h3 style="margin-top:6px;">${esc(t.event_name)}</h3>
+                    <div class="subtitle">${formatDate(t.event_date)} · ${esc(t.event_location)} · ${esc(p.provider_name)}</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div class="price-orig">${formatINR(o.original_price)}</div>
+                    <div class="price-resale">${formatINR(o.resale_price)}</div>
+                    <div>Escrow: ${statusBadge(o.payment_status)}</div>
+                  </div>
+                </div>
+                ${renderTracker(o.order_status)}
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                  <div class="hint">Ref: <code>${esc(o.transaction_reference)}</code> (Simulated Escrow)<br>${esc(o.invalidation_note)}</div>
+                  <div style="display:flex;gap:8px;">
+                    ${o.order_status === 'Payment Pending' ? `<button class="btn btn-success btn-sm" onclick="payEscrowOrder(${o.order_id})">💳 Complete Simulated Payment</button>` : ''}
+                    ${o.order_status === 'Completed' ? `<button class="btn btn-primary btn-sm" onclick="openBuyerPass(${o.order_id})">🎫 Access Transferred Ticket</button>` : ''}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+
+        <div class="grid-2" style="margin-top:24px;">
+          <div class="card">
+            <h3 style="margin-bottom:12px;">Raise a Complaint / Dispute</h3>
+            <form onsubmit="submitComplaint(event)">
+              <div class="form-group"><label class="form-label">Subject *</label><input id="c-sub" class="form-control" required></div>
+              <div class="form-group"><label class="form-label">Description *</label><textarea id="c-desc" rows="3" class="form-control" required></textarea></div>
+              <button type="submit" class="btn btn-primary btn-sm">Submit Complaint</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3 style="margin-bottom:12px;">My Complaints</h3>
+            ${myComplaints.length === 0 ? '<p class="subtitle">No complaints raised.</p>' : myComplaints.map(c => `
+              <div style="padding:10px;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:10px;">
+                <div style="display:flex;justify-content:space-between;"><strong>${esc(c.subject)}</strong>${statusBadge(c.complaint_status)}</div>
+                <p style="font-size:0.83rem;color:#475569;margin-top:4px;">${esc(c.description)}</p>
+                ${c.admin_response ? `<div class="alert a-info" style="margin-top:8px;margin-bottom:0;padding:8px;"><strong>Admin:</strong> ${esc(c.admin_response)}</div>` : ''}
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  window.submitComplaint = function (e) {
+    e.preventDefault();
+    const u = currentUser();
+    db.complaints.unshift({
+      complaint_id: db.nextIds.complaint++,
+      user_id: u.user_id,
+      order_id: null,
+      subject: document.getElementById('c-sub').value.trim(),
+      description: document.getElementById('c-desc').value.trim(),
+      complaint_status: 'Open',
+      admin_response: '',
+      created_at: new Date().toISOString()
+    });
+    saveDB();
+    toast('Complaint submitted to Admin.', 'success');
+    render();
+  };
+
+  window.openBuyerPass = function (orderId) {
+    const u = currentUser();
+    const o = db.orders.find(x => x.order_id === orderId);
+    if (!o || o.buyer_id !== u.user_id || o.order_status !== 'Completed') return toast('Unauthorized ticket access.', 'error');
+    const t = db.tickets.find(x => x.ticket_id === o.ticket_id);
+    const p = getProvider(t.provider_id);
+    showModal(`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2>🛡️ Verified Buyer Ticket Pass</h2>
+        <button class="btn btn-outline btn-sm" onclick="closeModal()">Close</button>
+      </div>
+      <div class="alert a-ok"><strong>Ownership Verified!</strong> Order ${esc(o.order_number)} · Transfer Ref: <code>${esc(o.provider_transfer_reference)}</code></div>
+      <p><strong>Event:</strong> ${esc(t.event_name)} (${esc(t.event_category)})</p>
+      <p><strong>Venue:</strong> ${esc(t.event_location)}</p>
+      <p><strong>Date:</strong> ${formatDate(t.event_date)}</p>
+      <p><strong>Seat:</strong> ${esc(t.seat_details || 'General')}</p>
+      <p><strong>Provider:</strong> ${esc(p.provider_name)}</p>
+      <div class="code-pass">${esc(o.transferred_payload)}</div>
+      <p class="hint" style="margin-top:8px;">${esc(o.invalidation_note)}</p>
+    `);
+  };
+
+  function renderSeller() {
+    const u = currentUser();
+    if (!u || u.role !== 'seller') return `<div class="container section"><div class="card"><h2>403 — Seller Access Required</h2><p class="subtitle">Please log in with a Seller account.</p></div></div>`;
+    const myTickets = db.tickets.filter(t => t.seller_id === u.user_id);
+    const mySales = db.orders.filter(o => o.seller_id === u.user_id);
+
+    return `
+      <div class="container section">
+        <div class="section-header">
+          <div><h1 class="section-title">Seller Dashboard</h1><p class="subtitle">Submit unused Movies or Concerts tickets. Resale price is automatically locked at 80%.</p></div>
+        </div>
+
+        <div class="grid-2" style="align-items:start;margin-bottom:28px;">
+          <div class="card">
+            <h2 style="font-size:1.18rem;margin-bottom:12px;">📤 Submit Ticket for Admin Verification</h2>
+            <div class="alert a-info" style="font-size:0.82rem;">Sellers cannot self-publish. Every ticket enters <strong>Pending Verification</strong>, and original QR codes are hashed &amp; hidden.</div>
+            <form onsubmit="submitSellerTicket(event)">
+              <div class="form-group"><label class="form-label">Event Name *</label><input id="s-name" class="form-control" required placeholder="e.g. Diljit Dosanjh Live"></div>
+              <div class="grid-2" style="gap:10px;">
+                <div class="form-group"><label class="form-label">Category (Movies / Concerts) *</label>
+                  <select id="s-cat" class="form-control">
+                    <option value="Movies">Movies</option>
+                    <option value="Concerts">Concerts</option>
+                    <option value="Sports">Sports (Test Rejection)</option>
+                  </select>
+                </div>
+                <div class="form-group"><label class="form-label">Event Organizer *</label><input id="s-org" class="form-control" required placeholder="e.g. PVR INOX"></div>
+              </div>
+              <div class="form-group"><label class="form-label">Ticket Provider *</label>
+                <select id="s-prov" class="form-control" required>
+                  <option value="">-- Select Provider --</option>
+                  ${db.providers.map(p => `<option value="${p.provider_id}">${esc(p.provider_name)} ${p.permits_resale && p.permits_transfer ? '(Eligible)' : '(Not Eligible - Test Reject)'}</option>`).join('')}
+                </select>
+              </div>
+              <div class="grid-2" style="gap:10px;">
+                <div class="form-group"><label class="form-label">Event Location *</label><input id="s-loc" class="form-control" required placeholder="City &amp; Venue"></div>
+                <div class="form-group"><label class="form-label">Event Date &amp; Time *</label><input id="s-date" type="datetime-local" class="form-control" required></div>
+              </div>
+              <div class="form-group"><label class="form-label">Seat / Section Details</label><input id="s-seat" class="form-control" placeholder="e.g. Balcony Row C Seat 9"></div>
+              <div class="grid-2" style="gap:10px;">
+                <div class="form-group"><label class="form-label">Original Ticket Price (₹) *</label><input id="s-price" type="number" min="1" step="0.01" class="form-control" required oninput="updateAuto80(this.value)" placeholder="e.g. 2000"></div>
+                <div class="form-group"><label class="form-label">Auto 80% Resale Price (Locked)</label><input id="s-resale" class="form-control" readonly value="Auto-calculated (20% OFF)"></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">QR Code / Barcode Identifier *</label>
+                <input id="s-code" class="form-control" required placeholder="e.g. BMS-CONCERT-8822 (tip: include USED to test API rejection)">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Ticket Proof Document (PDF, PNG, JPG) *</label>
+                <input id="s-file" type="file" accept=".pdf,.png,.jpg,.jpeg" class="form-control" required>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Submit Ticket for Verification</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2 style="font-size:1.18rem;margin-bottom:12px;">My Submitted Tickets (${myTickets.length})</h2>
+            ${myTickets.map(t => {
+              const p = getProvider(t.provider_id);
+              return `
+                <div style="padding:12px;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:10px;">
+                  <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+                    <strong>${esc(t.event_name)}</strong>${statusBadge(t.ticket_status)}
+                  </div>
+                  <div class="hint">${esc(t.ticket_uid)} · ${esc(t.event_category)} · ${esc(p.provider_name)} · Code: <code>${esc(t.ticket_code_masked)}</code></div>
+                  <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:0.86rem;">
+                    <span>Original: ${formatINR(t.original_price)}</span>
+                    <strong style="color:#059669;">Resale (80%): ${formatINR(t.resale_price)}</strong>
+                  </div>
+                  ${t.rejection_reason ? `<div class="alert a-err" style="margin-top:8px;margin-bottom:0;padding:8px;font-size:0.8rem;"><strong>Rejected:</strong> ${esc(t.rejection_reason)}</div>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 style="font-size:1.18rem;margin-bottom:12px;">Sales &amp; Payout Tracking</h2>
+          ${mySales.length === 0 ? '<p class="subtitle">No buyers have purchased your tickets yet.</p>' : mySales.map(o => {
+            const t = db.tickets.find(x => x.ticket_id === o.ticket_id);
+            const b = getUser(o.buyer_id);
+            return `
+              <div style="padding:12px;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:10px;">
+                <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                  <strong>${esc(t.event_name)} (${esc(o.order_number)}) — Buyer: ${esc(b.full_name)}</strong>
+                  <span>Payout: <strong>${formatINR(o.resale_price)}</strong> · Escrow: ${statusBadge(o.payment_status)}</span>
+                </div>
+                ${renderTracker(o.order_status)}
+              </div>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  window.updateAuto80 = function (val) {
+    const out = document.getElementById('s-resale');
+    const n = Number(val);
+    out.value = n > 0 ? `₹${(n * 0.8).toFixed(2)} (20% OFF)` : 'Auto-calculated (20% OFF)';
+  };
+
+  window.submitSellerTicket = function (e) {
+    e.preventDefault();
+    const u = currentUser();
+    const cat = document.getElementById('s-cat').value;
+    if (!['Movies', 'Concerts'].includes(cat)) return toast('Unsupported category! Only Movies and Concerts are allowed.', 'error');
+
+    const provId = Number(document.getElementById('s-prov').value);
+    const p = getProvider(provId);
+    if (!p || !p.permits_resale || !p.permits_transfer) {
+      return toast(`${p ? p.provider_name : 'Provider'} does not permit resale & official ownership transfer. Ticket rejected.`, 'error');
+    }
+
+    const orig = Number(document.getElementById('s-price').value);
+    if (!orig || orig <= 0) return toast('Original ticket price must be greater than 0.', 'error');
+    const resale = Number((orig * 0.80).toFixed(2));
+
+    const dateVal = document.getElementById('s-date').value;
+    if (!dateVal || new Date(dateVal) <= new Date()) return toast('Event date must be in the future.', 'error');
+
+    const code = document.getElementById('s-code').value.trim();
+    const hash = simpleHash(`${provId}:${code}`);
+    if (db.tickets.some(t => t.ticket_code_hash === hash)) {
+      return toast('Duplicate ticket detected! This QR/barcode identifier is already registered.', 'error');
+    }
+
+    const fileInput = document.getElementById('s-file');
+    const file = fileInput.files[0];
+    if (!file) return toast('Please attach a PDF, PNG, or JPG ticket proof.', 'error');
+    const ext = file.name.split('.').pop().toLowerCase();
+    if (!['pdf','png','jpg','jpeg'].includes(ext)) return toast('Invalid proof format. Only PDF, PNG, JPG allowed.', 'error');
+
+    const tid = db.nextIds.ticket++;
+    const uid = 'ST-TKT-' + (1000 + tid);
+    const evName = document.getElementById('s-name').value.trim();
+
+    db.tickets.unshift({
+      ticket_id: tid, ticket_uid: uid, seller_id: u.user_id, provider_id: provId,
+      event_name: evName, event_category: cat,
+      event_organizer: document.getElementById('s-org').value.trim(),
+      event_location: document.getElementById('s-loc').value.trim(),
+      event_date: new Date(dateVal).toISOString(),
+      seat_details: document.getElementById('s-seat').value.trim(),
+      original_price: orig, resale_price: resale, discount_percent: 20,
+      proof_name: file.name, proof_data: null,
+      ticket_code_masked: maskCode(code), ticket_code_raw: code, ticket_code_hash: hash,
+      ticket_status: 'Pending Verification', verification_status: 'Pending', verification_method: 'pending',
+      checks: { auth: false, unused: false, dup: true, info: false, resale: true, transfer: true },
+      rejection_reason: '', admin_notes: '', created_at: new Date().toISOString()
+    });
+
+    notify(u.user_id, 'Ticket Submitted for Verification', `Your ticket "${evName}" (${uid}) was submitted at ${formatINR(resale)} (80% auto-price) and awaits Admin verification.`);
+    saveDB();
+    toast('Ticket submitted! Switch to Admin to verify and publish it.', 'success');
+    render();
+  };
+
+  function renderAdmin() {
+    const u = currentUser();
+    if (!u || u.role !== 'admin') return `<div class="container section"><div class="card"><h2>403 — Admin Access Required</h2><p class="subtitle">Please log in as Admin.</p></div></div>`;
+
+    const buyers = db.users.filter(x => x.role === 'buyer').length;
+    const sellers = db.users.filter(x => x.role === 'seller').length;
+    const pendingV = db.tickets.filter(t => t.verification_status === 'Pending').length;
+    const approvedT = db.tickets.filter(t => t.verification_status === 'Approved').length;
+    const rejectedT = db.tickets.filter(t => t.verification_status === 'Rejected').length;
+    const completedO = db.orders.filter(o => o.order_status === 'Completed').length;
+    const refundedO = db.orders.filter(o => o.order_status === 'Refunded').length;
+    const openC = db.complaints.filter(c => c.complaint_status === 'Open').length;
+
+    let tabHTML = '';
+    if (state.adminTab === 'verification') {
+      tabHTML = `
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th>Ticket</th><th>Seller</th><th>Provider</th><th>80% Price</th><th>Status</th><th>Method</th><th>Actions</th></tr></thead>
+            <tbody>
+              ${db.tickets.map(t => {
+                const s = getUser(t.seller_id); const p = getProvider(t.provider_id);
+                return `<tr>
+                  <td><strong>${esc(t.event_name)}</strong><div class="hint">${esc(t.ticket_uid)} · ${esc(t.event_category)} · ${esc(t.ticket_code_masked)}</div></td>
+                  <td>${esc(s.full_name)}</td>
+                  <td>${esc(p.provider_name)}</td>
+                  <td><strong>${formatINR(t.resale_price)}</strong> <span class="price-orig">${formatINR(t.original_price)}</span></td>
+                  <td>${statusBadge(t.ticket_status)}</td>
+                  <td><span class="badge b-neutral">${esc(t.verification_method)}</span></td>
+                  <td style="white-space:nowrap;">
+                    <button class="btn btn-outline btn-sm" onclick="inspectProof(${t.ticket_id})">📄 Proof</button>
+                    ${t.verification_status === 'Pending' ? `<button class="btn btn-primary btn-sm" onclick="openVerifyModal(${t.ticket_id})">🛡️ Verify</button>` : ''}
+                  </td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    } else if (state.adminTab === 'orders') {
+      tabHTML = `
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th>Order / Event</th><th>Buyer / Seller</th><th>Escrow</th><th>Order Status</th><th>Admin Action</th></tr></thead>
+            <tbody>
+              ${db.orders.length === 0 ? '<tr><td colspan="5">No orders placed yet. Log in as a Buyer and purchase a ticket to test escrow release &amp; refund!</td></tr>' :
+                db.orders.map(o => {
+                  const t = db.tickets.find(x => x.ticket_id === o.ticket_id);
+                  const b = getUser(o.buyer_id); const s = getUser(o.seller_id);
+                  return `<tr>
+                    <td><strong>${esc(o.order_number)}</strong><div class="hint">${esc(t.event_name)} · ${formatINR(o.resale_price)}</div></td>
+                    <td>B: ${esc(b.full_name)}<div class="hint">S: ${esc(s.full_name)}</div></td>
+                    <td>${statusBadge(o.payment_status)}</td>
+                    <td>${statusBadge(o.order_status)}</td>
+                    <td style="white-space:nowrap;">
+                      ${o.order_status === 'Transfer Pending' ? `
+                        <button class="btn btn-success btn-sm" onclick="confirmOrderTransfer(${o.order_id})">✅ Confirm &amp; Release</button>
+                        <button class="btn btn-danger btn-sm" onclick="failOrderTransfer(${o.order_id})">❌ Fail &amp; Refund</button>
+                      ` : '<span class="hint">Finalized</span>'}
+                    </td>
+                  </tr>`;
+                }).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    } else if (state.adminTab === 'users') {
+      tabHTML = `
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              ${db.users.map(usr => `<tr>
+                <td><strong>${esc(usr.full_name)}</strong></td>
+                <td>${esc(usr.email)}</td>
+                <td><span class="badge b-primary">${esc(usr.role)}</span></td>
+                <td>${statusBadge(usr.is_active ? 'Approved' : 'Rejected')}</td>
+                <td>${usr.role !== 'admin' ? `<button class="btn btn-outline btn-sm" onclick="toggleUser(${usr.user_id})">${usr.is_active ? 'Suspend' : 'Activate'}</button>` : '—'}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    } else if (state.adminTab === 'providers') {
+      tabHTML = `
+        <div class="grid-2" style="align-items:start;">
+          <div class="card table-wrap">
+            <h3 style="margin-bottom:10px;">Supported Providers</h3>
+            <table>
+              <thead><tr><th>Provider</th><th>Resale/Transfer</th><th>API</th><th>Invalidation</th></tr></thead>
+              <tbody>
+                ${db.providers.map(p => `<tr>
+                  <td><strong>${esc(p.provider_name)}</strong></td>
+                  <td>${p.permits_resale && p.permits_transfer ? '<span class="badge b-success">Eligible</span>' : '<span class="badge b-danger">Blocked</span>'}</td>
+                  <td>${p.api_integration_available ? 'Provider API' : 'Manual Only'}</td>
+                  <td>${p.supports_invalidation ? 'Confirmed' : 'Not Confirmed'}</td>
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h3 style="margin-bottom:10px;">Add New Provider</h3>
+            <form onsubmit="addProvider(event)">
+              <div class="form-group"><label class="form-label">Provider Name *</label><input id="np-name" class="form-control" required></div>
+              <div class="form-group"><label class="form-label">Transfer Mechanism</label><input id="np-mech" class="form-control" value="Official Provider Account Transfer"></div>
+              <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;font-size:0.86rem;">
+                <label><input id="np-resale" type="checkbox" checked> Permits Resale</label>
+                <label><input id="np-transfer" type="checkbox" checked> Permits Transfer</label>
+                <label><input id="np-inval" type="checkbox" checked> Supports Seller Copy Invalidation</label>
+                <label><input id="np-api" type="checkbox"> Authorized Provider API Available</label>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Add Provider</button>
+            </form>
+          </div>
+        </div>`;
+    } else {
+      tabHTML = `
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th>User</th><th>Subject &amp; Details</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              ${db.complaints.map(c => {
+                const usr = getUser(c.user_id);
+                return `<tr>
+                  <td><strong>${esc(usr.full_name)}</strong><div class="hint">${esc(usr.role)}</div></td>
+                  <td><strong>${esc(c.subject)}</strong><div class="hint">${esc(c.description)}</div>${c.admin_response ? `<div style="color:#059669;font-size:0.8rem;margin-top:4px;">Resolution: ${esc(c.admin_response)}</div>`:''}</td>
+                  <td>${statusBadge(c.complaint_status)}</td>
+                  <td>${c.complaint_status !== 'Resolved' ? `<button class="btn btn-primary btn-sm" onclick="resolveComplaint(${c.complaint_id})">Resolve</button>` : 'Done'}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    return `
+      <div class="container section">
+        <div class="section-header">
+          <div><h1 class="section-title">Admin Control Center</h1><p class="subtitle">Verify tickets, confirm transfers / issue refunds, and manage users, providers &amp; disputes.</p></div>
+        </div>
+        <div class="grid-4" style="margin-bottom:22px;">
+          <div class="stat-card"><div class="stat-label">Total Users</div><div class="stat-val">${db.users.length} <span style="font-size:0.85rem;color:#64748b;">(${buyers}B / ${sellers}S)</span></div></div>
+          <div class="stat-card"><div class="stat-label">Pending Verification</div><div class="stat-val" style="color:#d97706;">${pendingV}</div></div>
+          <div class="stat-card"><div class="stat-label">Approved / Rejected</div><div class="stat-val">${approvedT} / <span style="color:#dc2626;">${rejectedT}</span></div></div>
+          <div class="stat-card"><div class="stat-label">Orders (Done / Ref)</div><div class="stat-val">${db.orders.length} <span style="font-size:0.85rem;color:#059669;">(${completedO} / ${refundedO})</span></div></div>
+        </div>
+        <div class="tabs">
+          <button class="tab-btn ${state.adminTab==='verification'?'active':''}" onclick="state.adminTab='verification';render()">Ticket Verification (${pendingV} pending)</button>
+          <button class="tab-btn ${state.adminTab==='orders'?'active':''}" onclick="state.adminTab='orders';render()">Orders &amp; Escrow (${db.orders.length})</button>
+          <button class="tab-btn ${state.adminTab==='users'?'active':''}" onclick="state.adminTab='users';render()">Users (${db.users.length})</button>
+          <button class="tab-btn ${state.adminTab==='providers'?'active':''}" onclick="state.adminTab='providers';render()">Providers (${db.providers.length})</button>
+          <button class="tab-btn ${state.adminTab==='complaints'?'active':''}" onclick="state.adminTab='complaints';render()">Complaints (${openC} open)</button>
+        </div>
+        ${tabHTML}
+      </div>
+    `;
+  }
+
+  window.inspectProof = function (ticketId) {
+    const t = db.tickets.find(x => x.ticket_id === ticketId);
+    const p = getProvider(t.provider_id);
+    showModal(`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2>📄 Private Ticket Proof (Admin Only)</h2>
+        <button class="btn btn-outline btn-sm" onclick="closeModal()">Close</button>
+      </div>
+      <div class="alert a-warn">Restricted Access: Stored in private server storage; never exposed to public marketplace.</div>
+      <div style="border:2px dashed #cbd5e1;border-radius:12px;padding:20px;background:#f8fafc;">
+        <div style="font-weight:800;font-size:1.05rem;margin-bottom:6px;">${esc(t.event_name)}</div>
+        <p class="subtitle">File: <code>${esc(t.proof_name)}</code></p>
+        <p class="subtitle">Provider: ${esc(p.provider_name)} · Venue: ${esc(t.event_location)}</p>
+        <p class="subtitle">Date: ${formatDate(t.event_date)} · Seat: ${esc(t.seat_details || 'Standard')}</p>
+        <p class="subtitle">Original Face Value: <strong>${formatINR(t.original_price)}</strong> → 80% Resale: <strong>${formatINR(t.resale_price)}</strong></p>
+        <div class="code-pass">PRIVATE BOOKING REF: ${esc(t.ticket_code_raw)}</div>
+      </div>
+    `);
+  };
+
+  window.openVerifyModal = function (ticketId) {
+    const t = db.tickets.find(x => x.ticket_id === ticketId);
+    const p = getProvider(t.provider_id);
+    showModal(`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2>🛡️ Verify Ticket: ${esc(t.ticket_uid)}</h2>
+        <button class="btn btn-outline btn-sm" onclick="closeModal()">Close</button>
+      </div>
+      <p><strong>${esc(t.event_name)}</strong> (${esc(t.event_category)}) — ${esc(p.provider_name)}</p>
+      <p class="subtitle" style="margin-bottom:12px;">Original: ${formatINR(t.original_price)} → Auto 80%: ${formatINR(t.resale_price)}</p>
+      ${!p.api_integration_available ? `<div class="alert a-warn"><strong>Manual Verification Mode:</strong> Provider API unavailable for ${esc(p.provider_name)}. Do NOT assume QR decoding proves authenticity. Approval will be truthfully labeled <strong>Manually Verified by Admin</strong>.</div>` : ''}
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <button class="btn btn-primary btn-sm" onclick="runProviderCheckUI(${t.ticket_id})">Run Duplicate &amp; Provider Check</button>
+      </div>
+      <div id="provider-check-out"></div>
+      <h3 style="font-size:0.95rem;margin-bottom:8px;">Mandatory 6-Point Verification Checklist</h3>
+      <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:14px;font-size:0.86rem;">
+        <label><input type="checkbox" id="ck-1"> 1. Ticket authenticity verified</label>
+        <label><input type="checkbox" id="ck-2"> 2. Already-used ticket check passed</label>
+        <label><input type="checkbox" id="ck-3" checked> 3. Duplicate ticket hash check passed</label>
+        <label><input type="checkbox" id="ck-4"> 4. Event name, date, venue &amp; organizer validated</label>
+        <label><input type="checkbox" id="ck-5" checked> 5. Provider resale eligibility confirmed</label>
+        <label><input type="checkbox" id="ck-6" checked> 6. Provider ownership transfer eligibility confirmed</label>
+      </div>
+      <div class="form-group"><label class="form-label">Rejection Reason (Required if rejecting)</label><input id="v-rej" class="form-control" placeholder="e.g. Already used / invalid proof / mismatching event date"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-success" onclick="decideVerification(${t.ticket_id}, 'Approved')">✅ Approve &amp; Publish</button>
+        <button class="btn btn-danger" onclick="decideVerification(${t.ticket_id}, 'Rejected')">❌ Reject Ticket</button>
+      </div>
+    `);
+  };
+
+  window.runProviderCheckUI = function (ticketId) {
+    const t = db.tickets.find(x => x.ticket_id === ticketId);
+    const p = getProvider(t.provider_id);
+    const out = document.getElementById('provider-check-out');
+    const code = t.ticket_code_raw.toUpperCase();
+    let msg = '', cls = 'a-info';
+    if (!p.api_integration_available) {
+      msg = `Provider API unavailable for ${p.provider_name}. Duplicate Hash Check: PASSED (0 duplicates). Proceed with manual proof verification.`;
+    } else if (code.includes('USED')) {
+      msg = `[${p.provider_name} Sandbox API] REJECT: Ticket has already been redeemed/used!`; cls = 'a-err';
+    } else if (code.includes('FAKE') || code.includes('INVALID')) {
+      msg = `[${p.provider_name} Sandbox API] REJECT: Ticket failed authenticity check!`; cls = 'a-err';
+    } else {
+      msg = `[${p.provider_name} Sandbox API] PASSED: Valid, unused, transferable. Duplicate Hash Check: PASSED.`; cls = 'a-ok';
+    }
+    out.innerHTML = `<div class="alert ${cls}">${esc(msg)}</div>`;
+  };
+
+  window.decideVerification = function (ticketId, decision) {
+    const t = db.tickets.find(x => x.ticket_id === ticketId);
+    const p = getProvider(t.provider_id);
+    if (decision === 'Approved') {
+      const ok = [1,2,3,4,5,6].every(i => document.getElementById('ck-' + i).checked);
+      if (!ok) return toast('All 6 verification checks must be ticked before approving.', 'error');
+      const code = t.ticket_code_raw.toUpperCase();
+      if (p.api_integration_available && (code.includes('USED') || code.includes('FAKE'))) {
+        return toast('Cannot approve: Provider API flagged this ticket as USED or FAKE!', 'error');
+      }
+      t.verification_status = 'Approved';
+      t.verification_method = p.api_integration_available ? 'provider_api' : 'manual_admin';
+      t.ticket_status = 'Listed';
+      notify(t.seller_id, 'Ticket Approved & Listed', `Your ticket "${t.event_name}" passed verification (${t.verification_method}) and is now listed at ${formatINR(t.resale_price)}.`);
+      toast('Ticket approved and published to Marketplace!', 'success');
+    } else {
+      const reason = document.getElementById('v-rej').value.trim();
+      if (!reason) return toast('Please provide a rejection reason.', 'error');
+      t.verification_status = 'Rejected';
+      t.verification_method = 'manual_admin';
+      t.ticket_status = 'Rejected';
+      t.rejection_reason = reason;
+      notify(t.seller_id, 'Ticket Rejected', `Your ticket "${t.event_name}" was rejected. Reason: ${reason}`);
+      toast('Ticket rejected and seller notified.', 'info');
+    }
+    saveDB();
+    closeModal();
+    render();
+  };
+
+  window.confirmOrderTransfer = function (orderId) {
+    const o = db.orders.find(x => x.order_id === orderId);
+    const t = db.tickets.find(x => x.ticket_id === o.ticket_id);
+    const p = getProvider(t.provider_id);
+    const b = getUser(o.buyer_id);
+    const ref = 'TRF-' + p.provider_id + '-' + simpleHash(o.order_number + Date.now()).slice(0, 6).toUpperCase();
+
+    o.transfer_status = 'Confirmed';
+    o.provider_transfer_reference = ref;
+    o.seller_copy_invalidated = p.supports_invalidation;
+    o.invalidation_note = p.supports_invalidation
+      ? `Confirmed by ${p.provider_name}: seller's original QR invalidated and fresh pass issued to ${b.email}.`
+      : `Ownership transfer logged via ${p.provider_name}. Note: Provider does not confirm automatic invalidation of seller's previous copy.`;
+    o.transferred_payload = `SAFETICKET-VERIFIED-PASS|REF:${ref}|EVENT:${t.event_name}|OWNER:${b.email}`;
+    o.payment_status = 'Released';
+    o.order_status = 'Completed';
+    t.ticket_status = 'Completed';
+
+    notify(o.buyer_id, 'Ticket Transfer Confirmed!', `Your ticket for "${t.event_name}" (${ref}) is ready in your Buyer Dashboard.`);
+    notify(o.seller_id, 'Escrow Payment Released!', `Transfer confirmed for "${t.event_name}". Simulated payout of ${formatINR(o.resale_price)} released.`);
+    saveDB();
+    toast('Transfer confirmed, buyer pass unlocked & escrow released to seller!', 'success');
+    render();
+  };
+
+  window.failOrderTransfer = function (orderId) {
+    const reason = prompt('Enter transfer failure / refund reason:');
+    if (!reason || !reason.trim()) return;
+    const o = db.orders.find(x => x.order_id === orderId);
+    const t = db.tickets.find(x => x.ticket_id === o.ticket_id);
+
+    o.transfer_status = 'Failed';
+    o.payment_status = 'Refunded';
+    o.order_status = 'Refunded';
+    o.refund_reason = reason.trim();
+    o.invalidation_note = 'Transfer failed (' + reason.trim() + '); full simulated refund issued to buyer.';
+    t.ticket_status = 'Rejected';
+
+    notify(o.buyer_id, 'Transfer Failed — Full Refund Processed', `Order ${o.order_number} failed (${reason.trim()}). Full simulated refund of ${formatINR(o.resale_price)} issued.`);
+    notify(o.seller_id, 'Order Refunded to Buyer', `Transfer failed for ${o.order_number}. Escrow funds were NOT released.`);
+    saveDB();
+    toast('Transfer failed: Seller payout blocked & buyer refunded!', 'info');
+    render();
+  };
+
+  window.toggleUser = function (uid) {
+    const usr = getUser(uid);
+    if (!usr || usr.role === 'admin') return;
+    usr.is_active = !usr.is_active;
+    saveDB();
+    toast(usr.is_active ? 'User activated.' : 'User suspended.', 'info');
+    render();
+  };
+
+  window.addProvider = function (e) {
+    e.preventDefault();
+    const name = document.getElementById('np-name').value.trim();
+    if (!name) return;
+    db.providers.push({
+      provider_id: db.nextIds.provider++,
+      provider_name: name,
+      transfer_mechanism: document.getElementById('np-mech').value.trim() || 'Official Provider Transfer',
+      permits_resale: document.getElementById('np-resale').checked,
+      permits_transfer: document.getElementById('np-transfer').checked,
+      supports_invalidation: document.getElementById('np-inval').checked,
+      api_integration_available: document.getElementById('np-api').checked
+    });
+    saveDB();
+    toast('Provider added!', 'success');
+    render();
+  };
+
+  window.resolveComplaint = function (cid) {
+    const note = prompt('Enter admin resolution response:');
+    if (!note || !note.trim()) return;
+    const c = db.complaints.find(x => x.complaint_id === cid);
+    c.complaint_status = 'Resolved';
+    c.admin_response = note.trim();
+    notify(c.user_id, 'Complaint Resolved', `Your complaint "${c.subject}" was resolved: ${note.trim()}`);
+    saveDB();
+    toast('Complaint resolved and user notified.', 'success');
+    render();
+  };
+
+  function showModal(html) {
+    document.getElementById('modal-root').innerHTML = `<div class="modal-bg" onclick="closeModal()"><div class="modal-box" onclick="event.stopPropagation()">${html}</div></div>`;
+  }
+  window.closeModal = function () { document.getElementById('modal-root').innerHTML = ''; };
+
+  function render() {
+    renderNavbar();
+    const root = document.getElementById('app-root');
+    if (state.page === 'home') root.innerHTML = renderHome();
+    else if (state.page === 'marketplace') root.innerHTML = renderMarketplace();
+    else if (state.page === 'ticket') root.innerHTML = renderTicketDetail();
+    else if (state.page === 'login') root.innerHTML = renderLogin();
+    else if (state.page === 'register') root.innerHTML = renderRegister();
+    else if (state.page === 'forgot') root.innerHTML = renderForgot();
+    else if (state.page === 'profile') root.innerHTML = renderProfile();
+    else if (state.page === 'buyer') root.innerHTML = renderBuyer();
+    else if (state.page === 'seller') root.innerHTML = renderSeller();
+    else if (state.page === 'admin') root.innerHTML = renderAdmin();
+    else root.innerHTML = renderHome();
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

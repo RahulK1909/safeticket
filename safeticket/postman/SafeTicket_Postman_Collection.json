@@ -1,0 +1,134 @@
+{
+  "info": {
+    "name": "SafeTicket - Secure Ticket Resale Platform API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Auth - Register Buyer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"Test Buyer\",\n  \"email\": \"testbuyer@safeticket.in\",\n  \"phone\": \"9900112244\",\n  \"role\": \"buyer\",\n  \"password\": \"Password@123\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Auth - Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@safeticket.in\",\n  \"password\": \"Password@123\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Marketplace - List Approved Tickets",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/tickets/marketplace?category=Concerts&sort=price_asc"
+      }
+    },
+    {
+      "name": "Orders - Reserve Ticket (Row Lock)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/orders/reserve",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ticket_id\": 1\n}"
+        }
+      }
+    },
+    {
+      "name": "Orders - Complete Simulated Escrow Payment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/orders/1/pay",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"payment_method\": \"Simulated UPI\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Admin - Verification Queue",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/verification/queue"
+      }
+    },
+    {
+      "name": "Admin - Dashboard Stats",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/admin/stats"
+      }
+    }
+  ]
+}

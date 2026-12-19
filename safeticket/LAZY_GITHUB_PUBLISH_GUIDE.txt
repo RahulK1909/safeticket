@@ -1,0 +1,23 @@
+====================================================================
+  LAZY 60-SECOND GITHUB WEBSITE GUIDE (ZERO CODING / ZERO SERVERS)
+====================================================================
+
+1. Extract this ZIP file on your computer.
+2. Go to https://github.com -> click "+" (top right) -> New repository.
+   - Repository name: safeticket
+   - Select: Public
+   - Click: Create repository
+3. Click the link "uploading an existing file".
+   - Open the extracted safeticket folder.
+   - Select EVERYTHING inside (index.html, .nojekyll, frontend, backend, database, postman, README.md) and drag-drop it into GitHub.
+   - Click the green "Commit changes" button.
+4. Click "Settings" (top tab of your repo) -> "Pages" (left menu).
+   - Under "Branch", change "None" to "main" and click "Save".
+   - Wait 60 seconds and refresh the page!
+
+DONE! Your live free website link will appear at the top:
+https://YOUR-GITHUB-USERNAME.github.io/safeticket/
+
+Bonus: Your full React frontend, Node.js/Express backend (cloud TLS ready),
+Vercel config (frontend/vercel.json), and MySQL database scripts
+(database/ALL_IN_ONE_CLOUD_SETUP.sql) are ALL included in the same repo!

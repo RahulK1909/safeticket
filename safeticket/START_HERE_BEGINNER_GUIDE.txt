@@ -1,0 +1,33 @@
+====================================================================
+  SAFETICKET — BEGINNER'S 3-STEP START GUIDE (NO EXPERIENCE NEEDED)
+====================================================================
+
+WHAT IS INSIDE THIS ZIP FOLDER:
+  1. frontend/  -> React.js Website (HTML, CSS, JS, Pages, Dashboards)
+  2. backend/   -> Node.js + Express.js Server (APIs, JWT Auth, Escrow)
+  3. database/  -> MySQL Scripts (schema.sql = 9 tables, seed.sql = demo data)
+  4. postman/   -> Ready-to-import Postman API test collection
+
+WHAT YOU NEED INSTALLED (ONE TIME):
+  - Node.js (LTS): https://nodejs.org
+  - MySQL Server + MySQL Workbench: https://dev.mysql.com/downloads/installer/
+
+HOW TO RUN ON WINDOWS (EASIEST WAY):
+  1. Extract this ZIP folder completely (Right-click -> Extract All).
+  2. Double-click START_WINDOWS.bat.
+     - On the first run, Notepad will open backend/.env.
+     - Change DB_PASSWORD=your_mysql_password_here to your real MySQL password.
+     - Save and close Notepad.
+  3. Double-click START_WINDOWS.bat again!
+     - It automatically installs everything, creates the MySQL database,
+       starts Node.js + React, and opens http://localhost:5173 in Chrome!
+
+HOW TO RUN ON MAC / LINUX:
+  1. Open Terminal in the extracted safeticket/ folder.
+  2. Run: chmod +x START_MAC_LINUX.sh && ./START_MAC_LINUX.sh
+  3. Set DB_PASSWORD in backend/.env, then run ./START_MAC_LINUX.sh again.
+
+DEMO ACCOUNTS (Password for all: Password@123):
+  - Admin:  admin@safeticket.in
+  - Seller: seller@safeticket.in
+  - Buyer:  buyer@safeticket.in
